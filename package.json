@@ -12,8 +12,8 @@
     "format:js": "wp-scripts lint-js --fix ./src/js"
   },
   "devDependencies": {
-    "@wordpress/scripts": "^37.1.0",
-    "autoprefixer": "^10.6.2",
+    "@wordpress/scripts": "^37.2.0",
+    "autoprefixer": "^10.7.0",
     "globals": "^17.14.0",
     "postcss-cli": "^12.0.0",
     "sass": "^1.108.2"
