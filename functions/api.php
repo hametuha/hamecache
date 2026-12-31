@@ -19,6 +19,8 @@ function hamecache_service_available( $wp_error = false, $allow_empty_zone_id = 
 /**
  * Make request to CloudFlare
  *
+ * If CloudFlare returns an error(success: false), it is converted to WP_Error.
+ *
  * @param string $endpoint
  * @param array  $params
  * @param string $method
@@ -65,9 +67,25 @@ function hamecache_make_request( $endpoint, $params, $method = 'GET', $args = []
 	$response = json_decode( $result['body'] );
 	if ( ! $response ) {
 		return new WP_Error( 'hamecache_parse_result_failure', __( 'Failed to parse result.', 'hamecache' ) );
+	} elseif ( isset( $response->success ) && ! $response->success ) {
+		return hamecache_response_to_error( $response );
 	} else {
 		return $response;
 	}
+}
+
+/**
+ * Convert error response of CloudFlare to WP_Error.
+ *
+ * @param stdClass $response Response which has "success: false".
+ * @return WP_Error
+ */
+function hamecache_response_to_error( $response ) {
+	$messages = [ 'Error' ];
+	foreach ( (array) ( $response->errors ?? [] ) as $index => $error ) {
+		$messages[] = sprintf( "#%d\t%s\t%s", $index + 1, $error->code ?? '', $error->message ?? '' );
+	}
+	return new WP_Error( 'hamecache_api_error', implode( "\n", $messages ) );
 }
 
 /**
