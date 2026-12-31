@@ -89,13 +89,6 @@ class Purger extends Singleton {
 			if ( is_wp_error( $result ) ) {
 				throw new \Exception( $result->get_error_message() );
 			}
-			if ( ! $result->success ) {
-				$errors = [ 'Error' ];
-				foreach ( $result->errors as $index => $error ) {
-					$errors[] = sprintf( "#%d\t%s\t%s", $index + 1, $error->code, $error->message );
-				}
-				throw new \Exception( implode( "\n", $errors ) );
-			}
 		} catch ( \Exception $e ) {
 			$this->log( 500, $target, $e->getMessage() );
 			return new \WP_Error( 'failed_purge', $e->getMessage() );
